@@ -69,6 +69,7 @@ Sources/ParrotCore/
     ModelSwitcher.swift         a model change while running: loads the new model behind the menu bar, swaps it in between dictations
     Updater.swift               Sparkle auto-update, started only in the app role
     AppLaunch.swift             the app role: bundle detection, single instance, migration off the old LaunchAgent
+    Relaunch.swift              "Restart parrot": a helper that opens the app again once this process has exited
     LoginItem.swift, CommandLineLink.swift
                                 launch at login (SMAppService) and the `parrot` symlink into the bundle
     Setup.swift, Doctor.swift, ModelCommands.swift
