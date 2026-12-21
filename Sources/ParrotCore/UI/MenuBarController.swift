@@ -5,8 +5,8 @@ import AppKit
 /// (since we run as `.accessory` — no dock icon, no main window).
 ///
 /// The menu has named slots, top to bottom: `statusLine`, `modelLine`,
-/// `grantPermissionsItem`, `settingsItem`, `checkForUpdatesItem`, `quitItem`. Features update a slot
-/// rather than rebuilding the menu.
+/// `grantPermissionsItem`, `settingsItem`, `checkForUpdatesItem`, `restartItem`,
+/// `quitItem`. Features update a slot rather than rebuilding the menu.
 @MainActor
 final class MenuBarController {
     private static func readyStatus(_ key: HotkeyKey) -> String { "idle · hold \(key.shortName) to dictate" }
@@ -28,6 +28,9 @@ final class MenuBarController {
     /// Slot: asks Sparkle to check now. Hidden unless the updater is running,
     /// which it is only in Parrot.app's release builds.
     let checkForUpdatesItem: NSMenuItem
+    /// Slot: quits parrot and opens it again. Shown only in Parrot.app; a
+    /// foreground run restarts from its terminal.
+    let restartItem: NSMenuItem
     /// Slot: quits parrot.
     let quitItem: NSMenuItem
 
@@ -74,6 +77,10 @@ final class MenuBarController {
         checkForUpdatesItem.isHidden = !Updater.isRunning
         menu.addItem(checkForUpdatesItem)
 
+        restartItem = NSMenuItem(title: "Restart parrot", action: #selector(restartClicked), keyEquivalent: "")
+        restartItem.isHidden = !AppLaunch.isApp
+        menu.addItem(restartItem)
+
         quitItem = NSMenuItem(
             title: "Quit parrot",
             action: #selector(quitClicked),
@@ -83,6 +90,7 @@ final class MenuBarController {
 
         statusItem.menu = menu
         quitItem.target = self
+        restartItem.target = self
         settingsItem.target = self
         checkForUpdatesItem.target = self
         grantPermissionsItem.target = self
@@ -148,6 +156,11 @@ final class MenuBarController {
 
     @objc private func checkForUpdatesClicked() {
         Updater.checkForUpdates()
+    }
+
+    @objc private func restartClicked() {
+        guard let app = AppBundle.current else { return }
+        Relaunch.restart(app: app)
     }
 
     @objc private func quitClicked() {
